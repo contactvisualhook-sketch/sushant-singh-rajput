@@ -8,3 +8,18 @@ if(hero && matchMedia('(hover:hover) and (pointer:fine)').matches){
  const parallax=()=>{currentX+=(targetX-currentX)*.075;currentY+=(targetY-currentY)*.075;hero.style.setProperty('--hero-x',currentX+'px');hero.style.setProperty('--hero-y',currentY+'px');requestAnimationFrame(parallax)};parallax();
 }
 document.querySelectorAll('.nav nav a').forEach(link=>{const label=link.textContent.trim();link.setAttribute('aria-label',label);link.addEventListener('mouseenter',()=>{link.style.textShadow='0 5px 18px #c8403560'});link.addEventListener('mouseleave',()=>{link.style.textShadow='none'})});
+
+/* Lando-inspired interactive film hover: subtle tilt follows pointer, poster reveals on entry */
+document.querySelectorAll('.film-card').forEach(card=>{
+ const poster=card.querySelector('.poster');
+ card.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse') return;
+  const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+  const tiltY=(x-.5)*7,tiltX=(.5-y)*6;
+  poster.style.transform='perspective(900px) rotateX('+tiltX+'deg) rotateY('+tiltY+'deg) translateY(-3px) scale(1.035)';
+  poster.style.setProperty('--shine-x',(x*100)+'%');poster.style.setProperty('--shine-y',(y*100)+'%');
+ });
+ card.addEventListener('pointerleave',()=>{poster.style.transform=''});
+ card.addEventListener('focusin',()=>card.classList.add('keyboard-active'));
+ card.addEventListener('focusout',()=>card.classList.remove('keyboard-active'));
+});
